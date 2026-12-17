@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ialam.in — Personal Hub</title>
+    <style>
+        /* --- CSS VARIABLES (Cloudflare Palette) --- */
+        :root {
+            --bg-body: #F7F7F8;
+            --bg-card: #FFFFFF;
+            --text-main: #171717;
+            --text-muted: #525252;
+            --border: #E5E5E5;
+            --accent: #3B82C4; /* Cloudflare Blue */
+            --accent-hover: #2B6EA8;
+            --radius: 12px;
+            --shadow: 0 1px 3px rgba(0,0,0,0.05);
+            --font-main: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --sidebar-width: 250px;
+        }
+
+        /* --- RESET & BASE --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        a { text-decoration: none; color: inherit; transition: 0.2s; }
+        ul { list-style: none; }
+
+        /* --- LAYOUT --- */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+
+        /* --- HEADER --- */
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border);
+            padding: 0 20px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .logo {
+            font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #F38020; /* Cloudflare Orange */
+            border-radius: 50%;
+        }
+
+        /* Hamburger Menu */
+        .menu-toggle {
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 6px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .menu-toggle:hover {
+            background: var(--bg-body);
+            color: var(--text-main);
+        }
+
+        /* Desktop Nav */
+        .desktop-nav {
+            display: none; /* Hidden on mobile */
+        }
+
+        .desktop-nav a {
+            margin-left: 24px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .desktop-nav a:hover {
+            color: var(--accent);
+        }
+
+        /* --- SIDEBAR (Mobile) --- */
+        .sidebar-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 200;
+            opacity: 0;
+            visibility: hidden;
+            transition: 0.3s;
+        }
+
+        .sidebar-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0; left: 0;
+            width: var(--sidebar-width);
+            height: 100%;
+            background: var(--bg-card);
+            z-index: 201;
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+            padding: 20px;
+            border-right: 1px solid var(--border);
+        }
+
+        .sidebar.active {
+            transform: translateX(0);
+        }
+
+        .sidebar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .close-sidebar {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+        }
+
+        .sidebar-links a {
+            display: block;
+            padding: 12px 0;
+            font-weight: 500;
+            color: var(--text-main);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-links a:hover {
+            color: var(--accent);
+        }
+
+        /* --- HERO SECTION --- */
+        .hero {
+            text-align: center;
+            padding: 80px 0 60px;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #171717 0%, #525252 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        /* URL Shortener Input */
+        .shortener-wrapper {
+            max-width: 500px;
+            margin: 0 auto;
+            position: relative;
+        }
+
+        .shortener-input {
+            width: 100%;
+            padding: 16px 24px;
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            font-size: 1rem;
+            background: var(--bg-card);
+            box-shadow: var(--shadow);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .shortener-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(59, 130, 196, 0.1);
+        }
+
+        .shortener-btn {
+            position: absolute;
+            right: 8px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .shortener-btn:hover {
+            background: var(--accent-hover);
+        }
+
+        /* --- GRID SECTION --- */
+        .section-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            font-weight: 600;
+            margin-bottom: 20px;
+            margin-top: 60px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border-color: #D0D0D0;
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-body);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 16px;
+            color: var(--accent);
+        }
+
+        .card h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            flex-grow: 1;
+            margin-bottom: 16px;
+        }
+
+        .card-link {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--accent);
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .card-link:hover {
+            text-decoration: underline;
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            padding: 60px 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        /* --- RESPONSIVE --- */
+        @media (min-width: 768px) {
+            .desktop-nav { display: block; }
+            .menu-toggle { display: none; }
+            .hero h1 { font-size: 3rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SIDEBAR OVERLAY -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <div class="logo-dot"></div>
+                ialam.in
+            </div>
+            <button class="close-sidebar" id="closeSidebar">&times;</button>
+        </div>
+        <nav class="sidebar-links">
+            <a href="#tools">Tools</a>
+            <a href="#directory">Directory</a>
+            <a href="#blog">Blog</a>
+            <a href="#about">About</a>
+        </nav>
+    </div>
+
+    <!-- HEADER -->
+    <header>
+        <div class="header-content">
+            <div style="display:flex; align-items:center; gap:16px;">
+                <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="logo">
+                    <div class="logo-dot"></div>
+                    ialam.in
+                </div>
+            </div>
+            
+            <nav class="desktop-nav">
+                <a href="#tools">Tools</a>
+                <a href="#directory">Directory</a>
+                <a href="#blog">Blog</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main>
+        <div class="container">
+            
+            <!-- HERO -->
+            <section class="hero">
+                <h1>Building the Web.</h1>
+                <p>A collection of tools, games, and notes by Ialam.</p>
+                
+                <!-- URL Shortener -->
+                <div class="shortener-wrapper">
+                    <input type="text" class="shortener-input" placeholder="Paste your long URL here..." id="urlInput">
+                    <button class="shortener-btn" id="shortenBtn">Shorten</button>
+                </div>
+            </section>
+
+            <!-- TOOLS SECTION -->
+            <div id="tools" class="section-title">My Tools</div>
+            <div class="grid">
+                <!-- Tool 1 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+                    </div>
+                    <h3>URL Shortener</h3>
+                    <p>Convert long, ugly links into clean, short URLs.</p>
+                    <a href="#" class="card-link">Shorten Now &rarr;</a>
+                </div>
+
+                <!-- Tool 2 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    </div>
+                    <h3>Password Gen</h3>
+                    <p>Generate secure, random passwords for your accounts.</p>
+                    <a href="#" class="card-link">Generate &rarr;</a>
+                </div>
+
+                <!-- Tool 3 -->
+                <div class="card">
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                    </div>
+                    <h3>JSON Formatter</h3>
+                    <p>Beautify and validate your JSON data instantly.</p>
+                    <a href="#" class="card-link">Format &rarr;</a>
+                </div>
+            </div>
+
+            <!-- DIRECTORY SECTION -->
+            <div id="directory" class="section-title">Directory & Games</div>
+            <div class="grid">
+                <div class="card">
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"></rect><line x1="6" y1="12" x2="10" y2="12"></line><line x1="8" y1="10" x2="8" y2="14"></line></svg>
+                    </div>
+                    <h3>Retro Arcade</h3>
+                    <p>A collection of mini-games to play in your browser.</p>
+                    <a href="#" class="card-link">Play Now &rarr;</a>
+                </div>
+
+                <div class="card">
+                    <div class="card-icon">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
+                    </div>
+                    <h3>SaaS Directory</h3>
+                    <p>Curated list of the best AI tools and SaaS platforms.</p>
+                    <a href="#" class="card-link">Browse &rarr;</a>
+                </div>
+            </div>
+
+            <!-- BLOG SECTION -->
+            <div id="blog" class="section-title">Latest Notes</div>
+            <div class="grid">
+                <div class="card">
+                    <h3>Building a CMS from Scratch</h3>
+                    <p>Why I chose Cloudflare Pages over traditional hosting for my personal projects.</p>
+                    <a href="#" class="card-link">Read Article &rarr;</a>
+                </div>
+                <div class="card">
+                    <h3>JavaScript Tips for 2026</h3>
+                    <p>Modern vanilla JS techniques that replace heavy frameworks.</p>
+                    <a href="#" class="card-link">Read Article &rarr;</a>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Ialam.in. Hosted on Cloudflare.</p>
+        </div>
+    </footer>
+
+    <!-- JAVASCRIPT FOR INTERACTIVITY -->
+    <script>
+        // Sidebar Toggle Logic
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebarOverlay');
+        const closeSidebar = document.getElementById('closeSidebar');
+        const sidebarLinks = document.querySelectorAll('.sidebar-links a');
+
+        function openSidebar() {
+            sidebar.classList.add('active');
+            sidebarOverlay.classList.add('active');
+        }
+
+        function closeSidebarFunc() {
+            sidebar.classList.remove('active');
+            sidebarOverlay.classList.remove('active');
+        }
+
+        menuToggle.addEventListener('click', openSidebar);
+        closeSidebar.addEventListener('click', closeSidebarFunc);
+        sidebarOverlay.addEventListener('click', closeSidebarFunc);
+
+        // Close sidebar when a link is clicked
+        sidebarLinks.forEach(link => {
+            link.addEventListener('click', closeSidebarFunc);
+        });
+
+        // URL Shortener Mock Functionality
+        const urlInput = document.getElementById('urlInput');
+        const shortenBtn = document.getElementById('shortenBtn');
+
+        shortenBtn.addEventListener('click', () => {
+            const url = urlInput.value.trim();
+            if (url) {
+                alert('This is a demo! In the next step, we will connect this to a Cloudflare Worker to actually shorten: ' + url);
+                // Here you would typically send a fetch request to your API
+            } else {
+                alert('Please enter a URL to shorten.');
+            }
+        });
+
+        // Allow Enter key to trigger shortening
+        urlInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                shortenBtn.click();
+            }
+        });
+    </script>
+</body>
+</html>
